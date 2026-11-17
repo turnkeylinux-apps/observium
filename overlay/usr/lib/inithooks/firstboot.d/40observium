@@ -1,4 +1,7 @@
 #!/bin/bash -e
+# reconfigure: yes
+# reconfigure-title: Observium
+# reconfigure-description: Change the administrator password.
 # set observium admin password
 
 . /etc/default/inithooks
