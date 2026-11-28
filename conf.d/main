@@ -63,6 +63,24 @@ cd "$APPROOT"
 # create admin user (level 10)
 "$APPROOT/adduser.php" "$ADMIN_NAME" "$ADMIN_PASS" 10
 
+# A fresh upstream schema has no dashboard rows. Seed a minimal public
+# dashboard during image construction only, without the upstream generator's
+# legacy-migration message or its API-key-dependent map widget.
+dashboard_counts=$(mysql --batch --skip-column-names "$DB_NAME" \
+    -e "SELECT CONCAT((SELECT COUNT(*) FROM dashboards), ':', (SELECT COUNT(*) FROM dash_widgets))")
+if [ "$dashboard_counts" != '0:0' ]; then
+    echo 'Refusing to seed a dashboard in a nonempty Observium database' >&2
+    exit 1
+fi
+mysql --batch "$DB_NAME" <<'SQL'
+START TRANSACTION;
+INSERT INTO dashboards (dash_name, is_public) VALUES ('Network Overview', 1);
+SET @dashboard_id = LAST_INSERT_ID();
+INSERT INTO dash_widgets (dash_id, widget_type, widget_config, x, y, width, height)
+VALUES (@dashboard_id, 'status_summary', '{}', 0, 0, 12, 5);
+COMMIT;
+SQL
+
 unset DB_PASS ADMIN_PASS
 set -x
 
