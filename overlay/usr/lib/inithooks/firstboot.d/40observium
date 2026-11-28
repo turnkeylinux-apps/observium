@@ -1,8 +1,17 @@
 #!/bin/bash -e
+# reconfigure: yes
+# reconfigure-title: Observium
+# reconfigure-description: Change the administrator password.
 # set observium admin password
 
 . /etc/default/inithooks
 
-[ -e $INITHOOKS_CONF ] && . $INITHOOKS_CONF
-$INITHOOKS_PATH/bin/observium.py --pass="$APP_PASS"
-
+set +x
+[ -e "$INITHOOKS_CONF" ] && . "$INITHOOKS_CONF"
+if [ -n "$APP_PASS" ]; then
+    printf '%s' "$APP_PASS" | "$INITHOOKS_PATH/bin/observium.py" --pass-stdin
+else
+    "$INITHOOKS_PATH/bin/observium.py"
+fi
+unset APP_PASS
+set -x
