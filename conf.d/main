@@ -84,9 +84,10 @@ SQL
 unset DB_PASS ADMIN_PASS
 set -x
 
-# install pear libraries
-pear install Net_IPv4
-pear install Net_IPv6
+# The pinned Observium archive supplies these classes under its own PEAR
+# library path. Avoid downloading a second, unpinned copy from the PEAR channel.
+test -f "$APPROOT/libs/pear/Net/IPv4.php"
+test -f "$APPROOT/libs/pear/Net/IPv6.php"
 
 # allow logging
 chown -R root:root "$APPROOT"
